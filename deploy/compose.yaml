@@ -1,0 +1,139 @@
+name: home-climate
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    entrypoint: [/bin/sh, /setup/db-entrypoint.sh]
+    tmpfs: [/run/postgres-secrets]
+    environment:
+      POSTGRES_DB: home_climate
+      POSTGRES_PASSWORD_FILE: /run/postgres-secrets/db_admin_password
+    secrets: [db_admin_password, db_collector_password, db_control_password, db_weather_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/entrypoint.sh:/setup/db-entrypoint.sh:ro
+      - ./postgres/01_roles.sql:/docker-entrypoint-initdb.d/01_roles.sql:ro
+      - ../database/001_create_raw_sensor_event.sql:/docker-entrypoint-initdb.d/02_raw.sql:ro
+      - ../database/002_create_control.sql:/docker-entrypoint-initdb.d/03_control.sql:ro
+      - ../database/003_create_weather.sql:/docker-entrypoint-initdb.d/03_weather.sql:ro
+      - ./postgres/04_grants.sql:/docker-entrypoint-initdb.d/04_grants.sql:ro
+    networks: [backend]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d home_climate']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # Deliberately NO published PostgreSQL port.
+
+  mqtt:
+    image: eclipse-mosquitto:2.0
+    restart: unless-stopped
+    entrypoint: [/bin/sh, /setup/mqtt-entrypoint.sh]
+    ports:
+      - '${MQTT_BIND_ADDRESS:-127.0.0.1}:8883:8883'
+    secrets: [mqtt_ca, mqtt_server_cert, mqtt_server_key, mqtt_passwords]
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+      - ./mosquitto/entrypoint.sh:/setup/mqtt-entrypoint.sh:ro
+      - mqttdata:/mosquitto/data
+    tmpfs: [/run/mqtt]
+    networks:
+      backend:
+        aliases: ['${MQTT_TLS_HOST:-mqtt.validation.test}']
+      mqtt_ingress: {}
+
+  collector:
+    group_add: ['${SECRETS_GID:-20000}']
+    build:
+      context: ..
+      dockerfile: collector/dotnet/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+      mqtt: {condition: service_started}
+    environment:
+      Postgres__Host: db
+      Postgres__Database: home_climate
+      Postgres__Username: climate_collector
+      Postgres__PasswordFile: /run/secrets/db_collector_password
+      Mqtt__Host: '${MQTT_TLS_HOST:-mqtt.validation.test}'
+      Mqtt__Port: '8883'
+      Mqtt__Tls: 'true'
+      Mqtt__Username: collector
+      Mqtt__PasswordFile: /run/secrets/mqtt_collector_password
+      Mqtt__CaFile: /run/secrets/mqtt_ca
+    secrets: [db_collector_password, mqtt_collector_password, mqtt_ca]
+    networks: [backend]
+
+  control:
+    group_add: ['${SECRETS_GID:-20000}']
+    build:
+      context: ..
+      dockerfile: control/spring-boot/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+      mqtt: {condition: service_started}
+    environment:
+      CONTROL_TRANSPORT: mqtt
+      CONTROL_STORE: postgres
+      CONTROL_BIND_ADDRESS: 0.0.0.0
+      CONTROL_BOUNDARY: proxy
+      CONTROL_PUBLIC_HOST: '${CONTROL_PUBLIC_HOST:?Set CONTROL_PUBLIC_HOST}'
+      CONTROL_DB_URL: jdbc:postgresql://db:5432/home_climate
+      CONTROL_DB_USER: climate_control
+      CONTROL_MQTT_URI: 'ssl://${MQTT_TLS_HOST:-mqtt.validation.test}:8883'
+      CONTROL_MQTT_USERNAME: control-api
+      CONTROL_MQTT_CA_FILE: /run/secrets/mqtt_ca
+      CONTROL_SUPPORT_EMAIL: '${CONTROL_SUPPORT_EMAIL:-}'
+      CONTROL_PUBLIC_ORIGIN: '${CONTROL_PUBLIC_ORIGIN:-}'
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: 'true'
+    secrets:
+      - source: db_control_password
+        target: control.db.password
+      - source: mqtt_control_password
+        target: control.mqtt.password
+      - source: web_password
+        target: control.password
+      - mqtt_ca
+    networks: [backend, web]
+    # No API host port, no USB device mapping, no Serial ownership.
+
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [control]
+    environment:
+      CONTROL_PUBLIC_HOST: '${CONTROL_PUBLIC_HOST:?Set CONTROL_PUBLIC_HOST}'
+    ports:
+      - '${WEB_BIND_ADDRESS:-127.0.0.1}:443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [web]
+
+networks:
+  backend: {internal: true}
+  mqtt_ingress: {}
+  web: {}
+volumes:
+  pgdata: {}
+  mqttdata: {}
+  caddydata: {}
+  caddyconfig: {}
+secrets:
+  db_admin_password: {file: ./secrets/db_admin_password}
+  db_collector_password: {file: ./secrets/db_collector_password}
+  db_control_password: {file: ./secrets/db_control_password}
+  db_weather_password: {file: ./secrets/db_weather_password}
+  mqtt_collector_password: {file: ./secrets/mqtt_collector_password}
+  mqtt_control_password: {file: ./secrets/mqtt_control_password}
+  web_password: {file: ./secrets/web_password}
+  mqtt_ca: {file: ./secrets/mqtt_ca.crt}
+  mqtt_server_cert: {file: ./secrets/mqtt_server.crt}
+  mqtt_server_key: {file: ./secrets/mqtt_server.key}
+  mqtt_passwords: {file: ./secrets/mqtt_passwords}

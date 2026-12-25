@@ -1,0 +1,13 @@
+# Only for windows-step.conf, port 1883: the firmware in use has no account yet.
+# Anonymous clients keep the access they have today. Remove this file after the last step.
+topic readwrite home/#
+
+user collector
+topic read home/livingroom/environment
+topic read home/livingroom/ac/status
+topic write home/livingroom/environment/ack
+
+user control-api
+topic write home/livingroom/ac/command
+topic read home/livingroom/ac/status
+topic read home/livingroom/ac/result

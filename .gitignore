@@ -1,0 +1,72 @@
+# Local logs
+*.log
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local.json
+
+# VS Code local settings
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+
+# .NET
+**/bin/
+**/obj/
+
+# PlatformIO
+.pio/
+device/esp32/include/secrets.h
+
+# Local Java tools, control credentials, command journal and builds
+control/.tools/
+control/.local/
+**/target/
+
+# Generated data and analysis outputs
+analytics/data/raw/*
+!analytics/data/raw/.gitkeep
+analytics/results/*
+!analytics/results/.gitkeep
+spark/pyspark/generated/
+spark/pyspark/results/
+# MQTT/TLS deployment credentials and certificates (examples remain tracked).
+device/esp32/include/mqtt_secrets.h
+deploy/.env
+deploy/secrets/*
+!deploy/secrets/.gitkeep
+*.key
+*.pfx
+*.p12
+*-key.pem
+*_key.pem
+
+# Raw exports and portable data packages are local artifacts.
+*.dump
+*.parquet
+*.zip
+*_final.csv
+home-climate-analysis-package/
+
+# Disposable Docker validation credentials, certificates and logs.
+deploy/validation/.local/
+
+# Backup credentials, identities and generated artifacts.
+backup/.local/
+*.age
+*.agekey
+rclone.conf
+client_secret*.json
+
+# Weather credentials, local response files and verification artifacts.
+weather/.local/
+kma-service-key.txt
+deploy/settings/*
+!deploy/settings/.gitkeep
+deploy/.local/

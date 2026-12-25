@@ -1,0 +1,12 @@
+{
+  "root": "/path/to/private/HomeClimateWeather",
+  "db_config_file": "/path/to/private/backup/config.json",
+  "key_file": "/path/to/private/HomeClimateWeather/kma-service-key.txt",
+  "provider": "data_go_kr",
+  "region": {"name": "SET_FROM_OFFICIAL_GRID", "administrative_code": null, "nx": null, "ny": null},
+  "availability_delay_minutes": 15,
+  "retry_interval_minutes": 10,
+  "max_attempts_per_base": 3,
+  "timeout_seconds": 20,
+  "device_id": "livingroom-esp32-01"
+}

@@ -1,0 +1,16 @@
+user device-livingroom
+topic write home/livingroom/environment
+topic write home/livingroom/ac/status
+topic write home/livingroom/ac/result
+topic read home/livingroom/ac/command
+topic read home/livingroom/environment/ack
+
+user collector
+topic read home/livingroom/environment
+topic read home/livingroom/ac/status
+topic write home/livingroom/environment/ack
+
+user control-api
+topic write home/livingroom/ac/command
+topic read home/livingroom/ac/status
+topic read home/livingroom/ac/result

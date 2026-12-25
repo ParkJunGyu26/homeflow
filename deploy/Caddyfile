@@ -1,0 +1,6 @@
+{$CONTROL_PUBLIC_HOST} {
+    reverse_proxy control:8080
+    header {
+        Strict-Transport-Security "max-age=31536000"
+    }
+}
