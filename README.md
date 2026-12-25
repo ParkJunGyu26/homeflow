@@ -19,31 +19,7 @@
 
 ## 전체 구조
 
-```mermaid
-flowchart LR
-    subgraph room["방"]
-        DHT["온습도 센서<br/>DHT22"]
-        ESP["ESP32<br/>측정값을 먼저 저장"]
-        AC["에어컨"]
-    end
-    subgraph server["서버 (노트북)"]
-        MQ["Mosquitto<br/>MQTT 메시지 전달"]
-        COL["C# Collector<br/>검사 후 저장"]
-        DB[("PostgreSQL")]
-        API["Spring Boot<br/>조회와 제어 API"]
-    end
-    PHONE["휴대폰 웹"]
-
-    DHT --> ESP
-    ESP -->|측정값| MQ --> COL --> DB
-    PHONE <-->|조회와 버튼| API
-    API <-->|조회와 명령 기록| DB
-    API -.->|제어 명령| MQ
-    MQ -.->|제어 명령| ESP
-    ESP -.->|적외선| AC
-```
-
-실선은 측정값과 조회, 점선은 제어 명령이 지나가는 길입니다.
+![센서에서 데이터베이스로 가는 측정값과 휴대폰에서 에어컨으로 가는 제어 명령의 흐름](docs/images/architecture.svg)
 
 | 구성 요소 | 하는 일 | 쉽게 말하면 |
 |---|---|---|
@@ -57,18 +33,7 @@ flowchart LR
 
 ### 1. 측정값은 저장이 확인될 때까지 다시 보냅니다
 
-```mermaid
-sequenceDiagram
-    participant E as ESP32
-    participant C as Collector
-    participant D as PostgreSQL
-    E->>E: 측정값을 플래시에 저장
-    E->>C: 측정값 전송 (MQTT)
-    C->>D: 저장하고 커밋
-    C-->>E: 저장됐다는 답장
-    E->>E: 그제야 지움
-    Note over E,C: 답장이 없으면 지우지 않고 다시 보냄
-```
+![ESP32가 저장하고 보낸 값을 Collector가 DB에 저장한 뒤 답장하면 그때 지우는 순서](docs/images/store-and-ack.svg)
 
 - **왜?** 지나간 온도는 다시 잴 수 없습니다. 반면 같은 값이 두 번 온 것은 나중에 걸러낼 수 있습니다.
 - **왜 DB 저장 뒤에 답장하나?** 메시지가 우체국(Mosquitto)에 도착했다고 보관함(DB)에 들어간 것은 아니기 때문입니다.
