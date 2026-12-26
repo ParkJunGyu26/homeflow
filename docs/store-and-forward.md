@@ -42,8 +42,8 @@ ORDER BY device_id, convert_from(raw_payload, 'UTF8')::jsonb ->> 'boot_id', sequ
 
 - `device/esp32/include/reading_store.h`: 저장소. Arduino에 의존하지 않아 PC에서 같은 코드를 시험한다.
 - `device/esp32/src/main.cpp`: 저장, 발행, 확인 응답 처리. 상태 메시지에 `stored_readings`, `dropped_readings` 추가.
-- `collector/dotnet/Worker.cs`, `SensorReading.cs`: INSERT 후 확인 응답. `boot_id`가 없는 이전 형식에는 응답하지 않는다.
-- `deploy/mosquitto/acl`, `deploy/validation/acl`: 확인 응답 토픽 권한.
+- `collector/dotnet/Worker.cs`: INSERT 후 확인 응답. `boot_id`가 없는 이전 형식에는 응답하지 않는다.
+- `deploy/mosquitto/acl`: 확인 응답 토픽 권한.
 
 DB 스키마는 바꾸지 않았다. `boot_id`는 원문(`raw_payload`)에 보존된다.
 
