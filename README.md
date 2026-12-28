@@ -48,6 +48,32 @@ ESP32 · MQTT · C# .NET · PostgreSQL · Spring Boot
 | PostgreSQL | 측정값과 명령 기록 보관 | 서류 보관함 |
 | Spring Boot | 휴대폰 화면과 제어 API 제공 | 리모컨 |
 
+## 시스템 아키텍처
+
+개발자를 위한 자세한 구성도입니다.
+
+<div align="center">
+<img src="docs/images/system.svg" width="860" alt="방의 센서와 ESP32, 집 서버의 Mosquitto, C# Collector, PostgreSQL, Spring Boot, 날씨 수집기, 휴대폰 웹이 어떤 통신으로 이어지는지 번호로 나타낸 구성도">
+</div>
+
+| | 측정값이 저장되기까지 |
+|---|---|
+| **1** | ESP32가 1분마다 DHT22를 읽는다 |
+| **2** | 플래시에 먼저 저장하고 `home/livingroom/environment`로 보낸다 |
+| **3** | Collector가 구독해서 받고 값을 검사한다 |
+| **4** | `iot.raw_sensor_event`에 INSERT한다 |
+| **5** | 커밋한 뒤 `home/livingroom/environment/ack`로 답장한다. ESP32는 답장을 받은 값만 지운다 |
+
+| | 휴대폰에서 조회하고 제어할 때 |
+|---|---|
+| **A** | 휴대폰이 `GET /api/status`로 조회하고 `POST /api/commands`로 명령한다 |
+| **B** | 명령을 보내기 전에 `control.command_request`에 기록한다 |
+| **C** | `home/livingroom/ac/command`로 한 번만 보낸다 |
+| **D** | ESP32가 적외선 신호를 에어컨에 쏜다 |
+| **E** | 결과를 `home/livingroom/ac/result`로 돌려받아 `control.device_result`에 남긴다 |
+
+측정값이 도착했는지는 MQTT의 QoS가 아니라 5번의 답장으로 확인합니다. Broker가 받은 것과 DB에 저장된 것은 다르기 때문입니다.
+
 ## 핵심 설계
 
 ### 1. 측정값은 저장이 확인될 때까지 다시 보냅니다
