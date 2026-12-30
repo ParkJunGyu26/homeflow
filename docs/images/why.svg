@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510" role="img" aria-labelledby="t0 d0">
+  <title id="t0">집의 PC에서 서버리스로 바꾼 이유</title>
+  <desc id="d0">1세대는 집의 PC 한 대에서 Mosquitto, C# Collector, PostgreSQL, Spring Boot가 돌아 PC가 꺼지면 조회와 제어가 멈췄다. 2세대는 Cloudflare의 Workers와 D1이 맡아 켜 둘 것이 ESP32 하나다. 휴대폰은 어디서나 로그인해 쓰고, 통신은 MQTT 대신 HTTPS로 5초마다 하며, 명령은 최대 약 5초 걸리고, 비용은 무료 한도 안에서 월 0원이다.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2E4A"/><stop offset="1" stop-color="#0D1828"/></linearGradient><marker id="t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3DD6C0"/></marker><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#FFB84D"/></marker><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#7FB2FF"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#FF8A8A"/></marker><marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#6F86A3"/></marker></defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; text-anchor: middle }
+    .l { text-anchor: start } .r { text-anchor: end }
+    .head { fill: #A9BCD3; font-size: 18px; font-weight: 600 }
+    .name { fill: #F2F6FA; font-size: 21px; font-weight: 700 }
+    .what { fill: #B9C9DC; font-size: 17px }
+    .small { fill: #B9C9DC; font-size: 15px }
+    .step { font-size: 16px; font-weight: 600 }
+    .lane { font-size: 19px; font-weight: 700 }
+    .big { fill: #F2F6FA; font-size: 40px; font-weight: 800 }
+    .box { fill: #16263D; stroke: #3A5376; stroke-width: 1.5 }
+    .icon { fill: none; stroke: #ffffff; stroke-width: 2.800; stroke-linecap: round; stroke-linejoin: round }
+    .line { fill: none; stroke-width: 3 }
+    .flow { stroke-dasharray: 9 7 }
+    @media (prefers-reduced-motion: no-preference) { .flow { animation: flow 1.6s linear infinite } @keyframes flow { to { stroke-dashoffset: -32 } } }
+  </style>
+  <rect width="900" height="510" rx="22" fill="url(#bg)"/>
+  <text class="name" x="219" y="46">1세대 · 집의 PC</text>
+  <text class="name" x="681" y="46">2세대 · 서버리스</text>
+  <rect x="28" y="66" width="382" height="246" rx="18" fill="#101D31" stroke="#3A5376" stroke-width="1.5"/>
+  <rect x="490" y="66" width="382" height="246" rx="18" fill="#101D31" stroke="#3DD6C0" stroke-width="2"/>
+  <rect x="40" y="146" width="82" height="70" rx="16" class="box"/>
+  <text class="name" x="81" y="188">ESP32</text>
+  <rect x="316" y="146" width="82" height="70" rx="16" class="box"/>
+  <text class="name" x="357" y="188">휴대폰</text>
+  <rect x="160" y="84" width="118" height="194" rx="14" fill="#3B2530" stroke="#FF8A8A" stroke-width="2" stroke-dasharray="6 5"/>  <text class="step" x="219" y="108" fill="#FF8A8A">켜 둬야 함</text>
+  <rect x="168" y="118" width="102" height="34" rx="9" fill="#0F1C2F" stroke="#FF8A8A" stroke-opacity=".55" stroke-width="1.4"/>  <text class="small" x="219" y="140.5">Mosquitto</text>
+  <rect x="168" y="157" width="102" height="34" rx="9" fill="#0F1C2F" stroke="#FF8A8A" stroke-opacity=".55" stroke-width="1.4"/>  <text class="small" x="219" y="179.5">C# Collector</text>
+  <rect x="168" y="196" width="102" height="34" rx="9" fill="#0F1C2F" stroke="#FF8A8A" stroke-opacity=".55" stroke-width="1.4"/>  <text class="small" x="219" y="218.5">PostgreSQL</text>
+  <rect x="168" y="235" width="102" height="34" rx="9" fill="#0F1C2F" stroke="#FF8A8A" stroke-opacity=".55" stroke-width="1.4"/>  <text class="small" x="219" y="257.5">Spring Boot</text>
+  <path class="line" stroke="#6F86A3" d="M124 181H158"/>
+  <path class="line" stroke="#6F86A3" d="M280 181H314"/>
+  <rect x="502" y="146" width="82" height="70" rx="16" fill="#1C3A4B" stroke="#3DD6C0" stroke-width="2.5"/>
+  <text class="name" x="543" y="188">ESP32</text>
+  <rect x="778" y="146" width="82" height="70" rx="16" class="box"/>
+  <text class="name" x="819" y="188">휴대폰</text>
+  <rect x="622" y="108" width="118" height="146" rx="14" fill="#1C3A4B" stroke="#3DD6C0" stroke-width="2"/>  <text class="step" x="681" y="134" fill="#3DD6C0">Cloudflare</text>
+  <rect x="630" y="148" width="102" height="34" rx="9" fill="#0F1C2F" stroke="#3DD6C0" stroke-opacity=".55" stroke-width="1.4"/>  <text class="small" x="681" y="170.5">Workers</text>
+  <rect x="630" y="192" width="102" height="34" rx="9" fill="#0F1C2F" stroke="#3DD6C0" stroke-opacity=".55" stroke-width="1.4"/>  <text class="small" x="681" y="214.5">D1 (DB)</text>
+  <path class="line" stroke="#3DD6C0" d="M586 181H620"/>
+  <path class="line" stroke="#3DD6C0" d="M742 181H776"/>
+  <text class="step" x="219" y="300" fill="#FF8A8A">PC가 꺼지면 조회와 제어가 멈춘다</text>
+  <text class="step" x="681" y="300" fill="#3DD6C0">켜 둘 것은 ESP32 하나</text>
+  <path class="line" stroke="#FFB84D" d="M422 189H474" marker-end="url(#a)"/>
+  <rect x="28" y="332" width="844" height="34" rx="10" fill="#15253B"/>  <text class="what" x="180" y="355">집 안에서만</text>
+  <text class="step" x="450" y="355" fill="#8FA6C2">휴대폰 접속</text>
+  <text class="what" style="fill:#F2F6FA" x="720" y="355">어디서나 · 로그인 2단계</text>
+  <rect x="28" y="372" width="844" height="34" rx="10" fill="#112036"/>  <text class="what" x="180" y="395">MQTT 연결을 계속 유지</text>
+  <text class="step" x="450" y="395" fill="#8FA6C2">통신</text>
+  <text class="what" style="fill:#F2F6FA" x="720" y="395">HTTPS로 5초마다</text>
+  <rect x="28" y="412" width="844" height="34" rx="10" fill="#15253B"/>  <text class="what" x="180" y="435">바로</text>
+  <text class="step" x="450" y="435" fill="#8FA6C2">명령이 닿기까지</text>
+  <text class="what" style="fill:#F2F6FA" x="720" y="435">최대 약 5초</text>
+  <rect x="28" y="452" width="844" height="34" rx="10" fill="#112036"/>  <text class="what" x="180" y="475">PC 전기와 관리</text>
+  <text class="step" x="450" y="475" fill="#8FA6C2">드는 것</text>
+  <text class="what" style="fill:#F2F6FA" x="720" y="475">월 0원 (무료 한도)</text>
+</svg>

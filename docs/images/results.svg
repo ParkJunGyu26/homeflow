@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" role="img" aria-labelledby="t0 d0">
+  <title id="t0">확인한 결과</title>
+  <desc id="d0">실제 장치에서 1세대: 서버를 약 19시간 끈 뒤 1,161건 모두 저장, 24시간 1,441건에서 빠진 값 0건. PC 시험에서 2세대: 서버를 30번 넘게 꺼도 잃은 값과 겹친 명령 0건, 일부러 낸 고장 101가지 중 92가지를 시험이 찾았다.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2E4A"/><stop offset="1" stop-color="#0D1828"/></linearGradient><marker id="t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#3DD6C0"/></marker><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#FFB84D"/></marker><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#7FB2FF"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#FF8A8A"/></marker><marker id="g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#6F86A3"/></marker></defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; text-anchor: middle }
+    .l { text-anchor: start } .r { text-anchor: end }
+    .head { fill: #A9BCD3; font-size: 18px; font-weight: 600 }
+    .name { fill: #F2F6FA; font-size: 21px; font-weight: 700 }
+    .what { fill: #B9C9DC; font-size: 17px }
+    .small { fill: #B9C9DC; font-size: 15px }
+    .step { font-size: 16px; font-weight: 600 }
+    .lane { font-size: 19px; font-weight: 700 }
+    .big { fill: #F2F6FA; font-size: 40px; font-weight: 800 }
+    .box { fill: #16263D; stroke: #3A5376; stroke-width: 1.5 }
+    .icon { fill: none; stroke: #ffffff; stroke-width: 2.800; stroke-linecap: round; stroke-linejoin: round }
+    .line { fill: none; stroke-width: 3 }
+    .flow { stroke-dasharray: 9 7 }
+    @media (prefers-reduced-motion: no-preference) { .flow { animation: flow 1.6s linear infinite } @keyframes flow { to { stroke-dashoffset: -32 } } }
+  </style>
+  <rect width="900" height="240" rx="22" fill="url(#bg)"/>
+  <text class="lane l" x="28" y="46" fill="#3DD6C0">실제 장치 · 1세대</text>
+  <text class="lane l" x="458" y="46" fill="#FFB84D">PC 시험 · 2세대</text>
+  <rect x="28" y="66" width="199" height="150" rx="16" fill="#101D31" stroke="#3DD6C0" stroke-opacity=".6" stroke-width="1.5"/>
+  <text class="big" x="127.5" y="122">1,161<tspan font-size="20" font-weight="700" dx="3">건</tspan></text>
+  <text class="what" x="127.5" y="158">서버를 19시간 끈 뒤</text>
+  <text class="what" x="127.5" y="184">모두 저장</text>
+  <rect x="243" y="66" width="199" height="150" rx="16" fill="#101D31" stroke="#3DD6C0" stroke-opacity=".6" stroke-width="1.5"/>
+  <text class="big" x="342.5" y="122">0<tspan font-size="20" font-weight="700" dx="3">건</tspan></text>
+  <text class="what" x="342.5" y="158">24시간 1,441건에서</text>
+  <text class="what" x="342.5" y="184">빠진 값</text>
+  <rect x="458" y="66" width="199" height="150" rx="16" fill="#101D31" stroke="#FFB84D" stroke-opacity=".6" stroke-width="1.5"/>
+  <text class="big" x="557.5" y="122">0<tspan font-size="20" font-weight="700" dx="3">건</tspan></text>
+  <text class="what" x="557.5" y="158">서버를 30번 넘게 꺼도</text>
+  <text class="what" x="557.5" y="184">잃은 값 · 겹친 명령</text>
+  <rect x="673" y="66" width="199" height="150" rx="16" fill="#101D31" stroke="#FFB84D" stroke-opacity=".6" stroke-width="1.5"/>
+  <text class="big" x="772.5" y="122">92<tspan font-size="20" font-weight="700" dx="3">/101</tspan></text>
+  <text class="what" x="772.5" y="158">일부러 낸 고장 중</text>
+  <text class="what" x="772.5" y="184">시험이 찾은 것</text>
+</svg>
