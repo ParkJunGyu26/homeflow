@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 800" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 760" role="img" aria-labelledby="t d">
   <title id="t">HomeFlow 시스템 아키텍처</title>
-  <desc id="d">방의 DHT22 값을 ESP32가 저장한 뒤 MQTT로 집 서버의 Mosquitto에 보낸다. C# Collector가 받아 PostgreSQL에 넣고 답장한다. 휴대폰의 명령은 Spring Boot, Mosquitto, ESP32를 거쳐 적외선으로 에어컨에 간다. 날씨 수집기는 기상청 API를, ESP32는 NTP를 쓴다.</desc>
-  <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.500" markerHeight="5.500" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#2456e6"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.500" markerHeight="5.500" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d9541e"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.500" markerHeight="5.500" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#6b7280"/></marker></defs>
+  <desc id="d">방의 ESP32가 DHT22 값을 플래시에 저장한 뒤 HTTPS로 Cloudflare Workers의 기기 API에 보낸다. Workers는 D1에 저장하고, 지워도 되는 값의 번호와 명령을 같은 답에 담는다. 휴대폰은 구글 로그인과 6자리 코드를 거쳐 화면 API를 쓴다. ESP32와 정기 작업은 Healthchecks.io에 신호를 보내고 끊기면 디스코드로 알린다. 노트북은 기록을 Parquet 파일로 복사한다.</desc>
+  <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#2456e6"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d9541e"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#6b7280"/></marker></defs>
   <style>
     text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; text-anchor: middle }
     .name { fill: #1c2333; font-size: 18px; font-weight: 700 }
@@ -10,55 +10,53 @@
     .group { font-size: 16px; font-weight: 700 }
     .key { fill: #1c2333; font-size: 15px }
     .dot { fill: #ffffff; font-size: 14px; font-weight: 700 }
-    .icon { fill: none; stroke: #ffffff; stroke-width: 2.800; stroke-linecap: round; stroke-linejoin: round }
+    .icon { fill: none; stroke: #ffffff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round }
   </style>
-  <rect width="980" height="800" rx="20" fill="#ffffff"/>
-  <rect x=".75" y=".75" width="978.5" height="798.5" rx="19.5" fill="none" stroke="#d8dee9" stroke-width="1.5"/>
-  <rect x="20" y="18" width="940" height="96" rx="12" fill="#f7f8fa" stroke="#6b7280" stroke-width="1.6" /><text class="group" x="36" y="44" fill="#6b7280">인터넷</text>
-  <rect x="20" y="134" width="940" height="648" rx="12" fill="#ffffff" stroke="#3d4a5f" stroke-width="1.6" stroke-dasharray="7 5"/><text class="group" x="36" y="160" fill="#3d4a5f">집 네트워크 (와이파이)</text>
-  <rect x="40" y="178" width="270" height="440" rx="12" fill="#f0faf7" stroke="#0b8a72" stroke-width="1.6" /><text class="group" x="56" y="204" fill="#0b8a72">방</text>
-  <rect x="350" y="178" width="590" height="440" rx="12" fill="#fff8f1" stroke="#d9660a" stroke-width="1.6" /><text class="group" x="366" y="204" fill="#d9660a">집 서버 (Windows 노트북)</text>
-  <path d="M232 96V314" fill="none" stroke="#6b7280" stroke-width="2.4" stroke-dasharray="6 6"  marker-end="url(#g)"/>
-  <path d="M825 96V226" fill="none" stroke="#6b7280" stroke-width="2.4" stroke-dasharray="6 6"  marker-end="url(#g)"/>
-  <path d="M825 340V386" fill="none" stroke="#6b7280" stroke-width="2.4"   marker-end="url(#g)"/>
-  <path d="M133 350H196" fill="none" stroke="#2456e6" stroke-width="2.4"   marker-end="url(#b)"/>
-  <path d="M266 334H400" fill="none" stroke="#2456e6" stroke-width="2.4"  marker-start="url(#b)" marker-end="url(#b)"/>
-  <path d="M266 366H400" fill="none" stroke="#d9541e" stroke-width="2.4"  marker-start="url(#o)" marker-end="url(#o)"/>
-  <path d="M232 432V486" fill="none" stroke="#d9541e" stroke-width="2.4"   marker-end="url(#o)"/>
-  <path d="M436 314V262H564" fill="none" stroke="#2456e6" stroke-width="2.4"  marker-start="url(#b)" marker-end="url(#b)"/>
-  <path d="M436 432V520H564" fill="none" stroke="#d9541e" stroke-width="2.4"  marker-start="url(#o)" marker-end="url(#o)"/>
-  <path d="M636 262H725V408H789" fill="none" stroke="#2456e6" stroke-width="2.4"   marker-end="url(#b)"/>
-  <path d="M636 520H725V432H789" fill="none" stroke="#d9541e" stroke-width="2.4"  marker-start="url(#o)" marker-end="url(#o)"/>
-  <path d="M600 602V656" fill="none" stroke="#d9541e" stroke-width="2.4"  marker-start="url(#o)" marker-end="url(#o)"/>
-  <rect x="208" y="48" width="48" height="48" rx="12" fill="#6b7280"/><g transform="translate(208 48) scale(0.8)" class="icon"><circle cx="30" cy="30" r="18"/><path d="M30 19v11l8 5"/></g><text class="name side" x="266" y="69">NTP</text><text class="sub side" x="266" y="89">시각 맞추기</text>
-  <rect x="801" y="48" width="48" height="48" rx="12" fill="#6b7280"/><g transform="translate(801 48) scale(0.8)" class="icon"><path d="M20 42h22a8 8 0 0 0 1-16 12 12 0 0 0-23-3 9.500 9.500 0 0 0 0 19z"/></g><text class="name side" x="859" y="69">기상청 API</text><text class="sub side" x="859" y="89">초단기실황</text>
-  <rect x="67" y="320" width="60" height="60" rx="12" fill="#0b8a72"/><g transform="translate(67 320) scale(1)" class="icon"><path d="M26 14a5 5 0 0 1 10 0v18a9 9 0 1 1-10 0z"/><path d="M31 24v16"/><circle cx="31" cy="40" r="3" fill="#fff"/></g><text class="name" x="97" y="401">DHT22</text><text class="sub" x="97" y="421">GPIO 4</text>
-  <rect x="202" y="320" width="60" height="60" rx="12" fill="#0b8a72"/><g transform="translate(202 320) scale(1)" class="icon"><rect x="18" y="18" width="24" height="24" rx="3"/><rect x="25" y="25" width="10" height="10" rx="1"/><path d="M24 18v-6M30 18v-6M36 18v-6M24 48v-6M30 48v-6M36 48v-6M18 24h-6M18 30h-6M18 36h-6M48 24h-6M48 30h-6M48 36h-6"/></g><text class="name" x="232" y="401">ESP32</text><text class="sub" x="232" y="421">플래시에 먼저 저장</text>
-  <rect x="202" y="492" width="60" height="60" rx="12" fill="#0b8a72"/><g transform="translate(202 492) scale(1)" class="icon"><rect x="11" y="15" width="38" height="16" rx="4"/><path d="M17 25h26M20 38c-3 3 3 5 0 8M30 38c-3 3 3 5 0 8M40 38c-3 3 3 5 0 8"/></g><text class="name" x="232" y="573">에어컨</text><text class="sub" x="232" y="593">적외선 38 kHz</text>
-  <rect x="406" y="320" width="60" height="60" rx="12" fill="#7a3ff2"/><g transform="translate(406 320) scale(1)" class="icon"><circle cx="30" cy="30" r="6"/><circle cx="14" cy="16" r="4"/><circle cx="46" cy="16" r="4"/><circle cx="14" cy="44" r="4"/><circle cx="46" cy="44" r="4"/><path d="M17 19l8 7M43 19l-8 7M17 41l8-7M43 41l-8-7"/></g><text class="name" x="436" y="401">Mosquitto</text><text class="sub" x="436" y="421">MQTT/TLS 8883</text>
-  <rect x="570" y="232" width="60" height="60" rx="12" fill="#d9660a"/><g transform="translate(570 232) scale(1)" class="icon"><path d="M30 11v20M22 24l8 8 8-8"/><path d="M12 32v12a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4V32"/></g><text class="name" x="600" y="313">C# Collector</text><text class="sub" x="600" y="333">.NET 10 Worker</text>
-  <rect x="570" y="490" width="60" height="60" rx="12" fill="#d9660a"/><g transform="translate(570 490) scale(1)" class="icon"><rect x="10" y="13" width="40" height="34" rx="4"/><path d="M10 22h40M24 29l-5 5 5 5M36 29l5 5-5 5"/></g><text class="name" x="600" y="571">Spring Boot</text><text class="sub" x="600" y="591">Java 21 · HTTP 8080</text>
-  <rect x="795" y="232" width="60" height="60" rx="12" fill="#d9660a"/><g transform="translate(795 232) scale(1)" class="icon"><path d="M19 34a8 8 0 0 1 1-16 12 12 0 0 1 22 2 7.500 7.500 0 0 1 1 14M30 27v20M23 40l7 7 7-7"/></g><text class="name" x="825" y="313">날씨 수집기</text><text class="sub" x="825" y="333">Python</text>
-  <rect x="795" y="390" width="60" height="60" rx="12" fill="#2f6fb5"/><g transform="translate(795 390) scale(1)" class="icon"><ellipse cx="30" cy="17" rx="16" ry="6"/><path d="M14 17v26c0 3.300 7.200 6 16 6s16-2.700 16-6V17M14 30c0 3.300 7.200 6 16 6s16-2.700 16-6"/></g><text class="name" x="825" y="471">PostgreSQL 17</text><text class="sub" x="825" y="491">iot · control · weather</text>
-  <rect x="570" y="662" width="60" height="60" rx="12" fill="#3d4a5f"/><g transform="translate(570 662) scale(1)" class="icon"><rect x="19" y="10" width="22" height="40" rx="4"/><path d="M27 44h6"/></g><text class="name" x="600" y="743">휴대폰 웹</text><text class="sub" x="600" y="763">조회와 버튼</text>
-  <circle cx="164" cy="350" r="12" fill="#2456e6" stroke="#fff" stroke-width="2"/><text class="dot" x="164" y="355">1</text>
-  <circle cx="306" cy="334" r="12" fill="#2456e6" stroke="#fff" stroke-width="2"/><text class="dot" x="306" y="339">2</text>
-  <circle cx="362" cy="334" r="12" fill="#2456e6" stroke="#fff" stroke-width="2"/><text class="dot" x="362" y="339">5</text>
-  <circle cx="306" cy="366" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="306" y="371">C</text>
-  <circle cx="362" cy="366" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="362" y="371">E</text>
-  <circle cx="232" cy="456" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="232" y="461">D</text>
-  <circle cx="480" cy="262" r="12" fill="#2456e6" stroke="#fff" stroke-width="2"/><text class="dot" x="480" y="267">3</text>
-  <circle cx="520" cy="262" r="12" fill="#2456e6" stroke="#fff" stroke-width="2"/><text class="dot" x="520" y="267">5</text>
-  <circle cx="480" cy="520" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="480" y="525">C</text>
-  <circle cx="520" cy="520" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="520" y="525">E</text>
-  <circle cx="725" cy="330" r="12" fill="#2456e6" stroke="#fff" stroke-width="2"/><text class="dot" x="725" y="335">4</text>
-  <circle cx="725" cy="480" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="725" y="485">B</text>
-  <circle cx="600" cy="628" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="600" y="633">A</text>
-  <text class="key" x="44" y="664" font-weight="700">선의 뜻</text>
-  <path d="M44 690H92" fill="none" stroke="#2456e6" stroke-width="2.4"   marker-end="url(#b)"/>
-  <text class="key" x="106" y="695">측정값과 답장 (1–5)</text>
-  <path d="M44 720H92" fill="none" stroke="#d9541e" stroke-width="2.4"   marker-end="url(#o)"/>
-  <text class="key" x="106" y="725">조회와 제어 (A–E)</text>
-  <path d="M44 750H92" fill="none" stroke="#6b7280" stroke-width="2.4" stroke-dasharray="6 6"  marker-end="url(#g)"/>
-  <text class="key" x="106" y="755">집 밖에서 받는 정보</text>
+  <rect width="980" height="760" rx="20" fill="#ffffff"/>
+  <rect x=".75" y=".75" width="978.5" height="758.5" rx="19.5" fill="none" stroke="#d8dee9" stroke-width="1.5"/>
+  <rect x="350" y="20" width="610" height="112" rx="12" fill="#f7f8fa" stroke="#6b7280" stroke-width="1.6"/><text class="group" x="366" y="46" fill="#6b7280">집 밖의 알림</text>
+  <rect x="20" y="150" width="290" height="350" rx="12" fill="#f0faf7" stroke="#0b8a72" stroke-width="1.6"/><text class="group" x="36" y="176" fill="#0b8a72">방</text>
+  <rect x="350" y="150" width="610" height="350" rx="12" fill="#fff8f1" stroke="#d9660a" stroke-width="1.6"/><text class="group" x="366" y="176" fill="#d9660a">Cloudflare</text>
+  <path d="M236 206V84H554" fill="none" stroke="#6b7280" stroke-width="2.4" stroke-dasharray="6 6" marker-end="url(#g)"/>
+  <path d="M860 206V168H584V112" fill="none" stroke="#6b7280" stroke-width="2.4" stroke-dasharray="6 6" marker-end="url(#g)"/>
+  <path d="M762 84H796" fill="none" stroke="#6b7280" stroke-width="2.4" stroke-dasharray="6 6" marker-end="url(#g)"/>
+  <path d="M122 238H196" fill="none" stroke="#2456e6" stroke-width="2.4" marker-end="url(#b)"/>
+  <path d="M260 224H434" fill="none" stroke="#2456e6" stroke-width="2.4" marker-start="url(#b)" marker-end="url(#b)"/>
+  <path d="M260 252H434" fill="none" stroke="#d9541e" stroke-width="2.4" marker-start="url(#o)" marker-end="url(#o)"/>
+  <path d="M228 322V376" fill="none" stroke="#d9541e" stroke-width="2.4" marker-end="url(#o)"/>
+  <path d="M504 238H624" fill="none" stroke="#2456e6" stroke-width="2.4" marker-start="url(#b)" marker-end="url(#b)"/>
+  <path d="M830 238H694" fill="none" stroke="#2456e6" stroke-width="2.4" marker-end="url(#b)"/>
+  <path d="M504 398H644V322" fill="none" stroke="#d9541e" stroke-width="2.4" marker-start="url(#o)" marker-end="url(#o)"/>
+  <path d="M504 418H690V566" fill="none" stroke="#6b7280" stroke-width="2.4" stroke-dasharray="6 6" marker-end="url(#g)"/>
+  <path d="M678 322V350H860V566" fill="none" stroke="#6b7280" stroke-width="2.4" stroke-dasharray="6 6" marker-end="url(#g)"/>
+  <path d="M470 494V566" fill="none" stroke="#d9541e" stroke-width="2.4" marker-start="url(#o)" marker-end="url(#o)"/>
+  <rect x="560" y="60" width="48" height="48" rx="12" fill="#6b7280"/><g transform="translate(560 60) scale(0.8)" class="icon"><path d="M10 32h9l5-13 9 24 6-15 3 4h8"/></g><text class="name side" x="618" y="81">Healthchecks.io</text><text class="sub side" x="618" y="101">신호 지켜보기</text>
+  <rect x="802" y="60" width="48" height="48" rx="12" fill="#5865f2"/><g transform="translate(802 60) scale(0.8)" class="icon"><path d="M18 40c3-3 3-6 3-12a9 9 0 0 1 18 0c0 6 0 9 3 12zM27 46a3.200 3.200 0 0 0 6 0M30 19v-4"/></g><text class="name side" x="860" y="81">디스코드</text><text class="sub side" x="860" y="101">휴대폰 알림</text>
+  <rect x="58" y="208" width="60" height="60" rx="12" fill="#0b8a72"/><g transform="translate(58 208)" class="icon"><path d="M26 14a5 5 0 0 1 10 0v18a9 9 0 1 1-10 0z"/><path d="M31 24v16"/><circle cx="31" cy="40" r="3" fill="#fff"/></g><text class="name" x="88" y="289">DHT22</text><text class="sub" x="88" y="309">GPIO 4</text>
+  <rect x="198" y="208" width="60" height="60" rx="12" fill="#0b8a72"/><g transform="translate(198 208)" class="icon"><rect x="18" y="18" width="24" height="24" rx="3"/><rect x="25" y="25" width="10" height="10" rx="1"/><path d="M24 18v-6M30 18v-6M36 18v-6M24 48v-6M30 48v-6M36 48v-6M18 24h-6M18 30h-6M18 36h-6M48 24h-6M48 30h-6M48 36h-6"/></g><text class="name" x="228" y="289">ESP32</text><text class="sub" x="228" y="309">플래시에 먼저 저장</text>
+  <rect x="198" y="382" width="60" height="60" rx="12" fill="#0b8a72"/><g transform="translate(198 382)" class="icon"><rect x="11" y="15" width="38" height="16" rx="4"/><path d="M17 25h26M20 38c-3 3 3 5 0 8M30 38c-3 3 3 5 0 8M40 38c-3 3 3 5 0 8"/></g><text class="name" x="228" y="463">에어컨</text><text class="sub" x="228" y="483">적외선 38 kHz</text>
+  <rect x="440" y="208" width="60" height="60" rx="12" fill="#d9660a"/><g transform="translate(440 208)" class="icon"><path d="M30 11v20M22 24l8 8 8-8"/><path d="M12 32v12a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4V32"/></g><text class="name" x="470" y="289">기기 API</text><text class="sub" x="470" y="309">/device/v1/sync</text>
+  <rect x="630" y="208" width="60" height="60" rx="12" fill="#2f6fb5"/><g transform="translate(630 208)" class="icon"><ellipse cx="30" cy="17" rx="16" ry="6"/><path d="M14 17v26c0 3.300 7.200 6 16 6s16-2.700 16-6V17M14 30c0 3.300 7.200 6 16 6s16-2.700 16-6"/></g><text class="name" x="660" y="289">D1</text><text class="sub" x="660" y="309">SQL 데이터베이스</text>
+  <rect x="830" y="208" width="60" height="60" rx="12" fill="#d9660a"/><g transform="translate(830 208)" class="icon"><circle cx="30" cy="30" r="18"/><path d="M30 19v11l8 5"/></g><text class="name" x="860" y="289">정기 작업</text><text class="sub" x="860" y="309">5분 · 하루마다</text>
+  <rect x="440" y="382" width="60" height="60" rx="12" fill="#d9660a"/><g transform="translate(440 382)" class="icon"><rect x="10" y="13" width="40" height="34" rx="4"/><path d="M10 22h40M24 29l-5 5 5 5M36 29l5 5-5 5"/></g><text class="name" x="470" y="463">화면과 화면 API</text><text class="sub" x="470" y="483">/api/*</text>
+  <rect x="440" y="572" width="60" height="60" rx="12" fill="#3d4a5f"/><g transform="translate(440 572)" class="icon"><rect x="19" y="10" width="22" height="40" rx="4"/><path d="M27 44h6"/></g><text class="name" x="470" y="653">휴대폰 웹</text><text class="sub" x="470" y="673">조회와 버튼</text>
+  <rect x="660" y="572" width="60" height="60" rx="12" fill="#3d4a5f"/><g transform="translate(660 572)" class="icon"><circle cx="22" cy="30" r="8"/><path d="M30 30h19M42 30v7M48 30v6"/></g><text class="name" x="690" y="653">구글 로그인</text><text class="sub" x="690" y="673">OpenID Connect</text>
+  <rect x="830" y="572" width="60" height="60" rx="12" fill="#3d4a5f"/><g transform="translate(830 572)" class="icon"><rect x="15" y="16" width="30" height="21" rx="3"/><path d="M10 44h40"/></g><text class="name" x="860" y="653">노트북</text><text class="sub" x="860" y="673">Parquet 사본</text>
+  <circle cx="158" cy="238" r="12" fill="#2456e6" stroke="#fff" stroke-width="2"/><text class="dot" x="158" y="243">1</text>
+  <circle cx="300" cy="224" r="12" fill="#2456e6" stroke="#fff" stroke-width="2"/><text class="dot" x="300" y="229">2</text>
+  <circle cx="384" cy="224" r="12" fill="#2456e6" stroke="#fff" stroke-width="2"/><text class="dot" x="384" y="229">4</text>
+  <circle cx="564" cy="238" r="12" fill="#2456e6" stroke="#fff" stroke-width="2"/><text class="dot" x="564" y="243">3</text>
+  <circle cx="300" cy="252" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="300" y="257">C</text>
+  <circle cx="384" cy="252" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="384" y="257">E</text>
+  <circle cx="228" cy="350" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="228" y="355">D</text>
+  <circle cx="574" cy="398" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="574" y="403">B</text>
+  <circle cx="470" cy="530" r="12" fill="#d9541e" stroke="#fff" stroke-width="2"/><text class="dot" x="470" y="535">A</text>
+  <text class="key" x="44" y="560" font-weight="700">선의 뜻</text>
+  <path d="M44 590H92" fill="none" stroke="#2456e6" stroke-width="2.4" marker-end="url(#b)"/>
+  <text class="key" x="106" y="595">측정값과 저장 확인 (1–4)</text>
+  <path d="M44 620H92" fill="none" stroke="#d9541e" stroke-width="2.4" marker-end="url(#o)"/>
+  <text class="key" x="106" y="625">조회와 제어 (A–E)</text>
+  <path d="M44 650H92" fill="none" stroke="#6b7280" stroke-width="2.4" stroke-dasharray="6 6" marker-end="url(#g)"/>
+  <text class="key" x="106" y="655">알림, 로그인, 사본</text>
+  <text class="sub side" x="44" y="712">방과 서버 사이의 요청은 늘 ESP32가 먼저 겁니다.</text><text class="sub side" x="44" y="734">집의 공유기에 여는 포트가 없습니다.</text>
 </svg>

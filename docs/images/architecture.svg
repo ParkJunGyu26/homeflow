@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 610" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" role="img" aria-labelledby="t d">
   <title id="t">HomeFlow 전체 구조</title>
-  <desc id="d">센서의 측정값은 ESP32, Mosquitto, C# Collector를 거쳐 PostgreSQL에 저장된다. 휴대폰에서 누른 명령은 Spring Boot와 Mosquitto를 거쳐 ESP32가 적외선으로 에어컨에 보낸다.</desc>
-  <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#2456e6"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d9541e"/></marker></defs>
+  <desc id="d">방의 ESP32가 측정값을 먼저 저장한 뒤 HTTPS로 Cloudflare Workers에 보내고, Workers는 D1에 저장한다. 휴대폰에서 누른 명령은 Workers에 적혔다가 ESP32의 다음 요청에 실려 적외선으로 에어컨에 간다. ESP32는 집 밖의 Healthchecks.io에도 신호를 보내고, 끊기면 디스코드로 알린다. 노트북에는 기록의 사본을 둔다.</desc>
+  <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#2456e6"/></marker><marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d9541e"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#6b7280"/></marker></defs>
   <style>
     text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; text-anchor: middle }
     .name { fill: #1c2333; font-size: 21px; font-weight: 700 }
@@ -10,30 +10,37 @@
     .step { font-size: 17px; font-weight: 700 }
     .key { fill: #1c2333; font-size: 17px; text-anchor: start }
     .box { fill: #ffffff; stroke: #1c2333; stroke-width: 1.8 }
-    .data { fill: none; stroke: #2456e6; stroke-width: 3 }
-    .order { fill: none; stroke: #d9541e; stroke-width: 3; stroke-dasharray: 8 6 }
+    .b { fill: none; stroke: #2456e6; stroke-width: 3 }
+    .o { fill: none; stroke: #d9541e; stroke-width: 3; stroke-dasharray: 8 6 }
+    .g { fill: none; stroke: #6b7280; stroke-width: 2.6; stroke-dasharray: 3 5 }
   </style>
-  <rect width="760" height="610" rx="20" fill="#ffffff"/>
-  <rect x=".75" y=".75" width="758.5" height="608.5" rx="19.5" fill="none" stroke="#d8dee9" stroke-width="1.5"/>
-  <rect x="20" y="20" width="230" height="430" rx="16" fill="#fff6e3"/><text class="zone" x="40" y="52">방</text>
-  <rect x="310" y="20" width="430" height="430" rx="16" fill="#eaf1ff"/><text class="zone" x="330" y="52">서버 (노트북)</text>
-  <path class="data" d="M135 150V204" marker-end="url(#b)"/>
-  <path class="order" d="M135 288V346" marker-end="url(#o)"/>
-  <path class="data" d="M230 232H328" marker-end="url(#b)"/>
-  <path class="order" d="M330 264H232" marker-end="url(#o)"/>
-  <path class="data" d="M420 208V110H528" marker-end="url(#b)"/>
-  <path class="data" d="M625 150V204" marker-end="url(#b)"/>
-  <path class="data" d="M625 292V344" marker-start="url(#b)" marker-end="url(#b)"/>
-  <path class="order" d="M530 388H420V292" marker-end="url(#o)"/>
-  <path class="data" d="M625 432V492" marker-start="url(#b)" marker-end="url(#b)"/>
+  <rect width="760" height="620" rx="20" fill="#ffffff"/>
+  <rect x=".75" y=".75" width="758.5" height="618.5" rx="19.5" fill="none" stroke="#d8dee9" stroke-width="1.5"/>
+  <rect x="20" y="20" width="230" height="450" rx="16" fill="#fff6e3"/><text class="zone" x="40" y="50">방</text>
+  <rect x="330" y="20" width="410" height="130" rx="16" fill="#f3f4f6"/><text class="zone" x="350" y="50">집 밖의 알림</text>
+  <rect x="330" y="170" width="410" height="142" rx="16" fill="#eaf1ff"/><text class="zone" x="350" y="200">Cloudflare (서버리스)</text>
+  <path class="b" d="M135 150V204" marker-end="url(#b)"/>
+  <path class="o" d="M135 292V366" marker-end="url(#o)"/>
+  <path class="b" d="M230 236H346" marker-end="url(#b)"/>
+  <path class="o" d="M350 268H232" marker-end="url(#o)"/>
+  <path class="g" d="M230 216H290V98H346" marker-end="url(#g)"/>
+  <path class="g" d="M518 98H552" marker-end="url(#g)"/>
+  <path class="b" d="M518 252H552" marker-start="url(#b)" marker-end="url(#b)"/>
+  <path class="b" d="M422 296V376" marker-start="url(#b)" marker-end="url(#b)"/>
+  <path class="o" d="M454 380V296" marker-end="url(#o)"/>
+  <path class="g" d="M638 296V376" marker-end="url(#g)"/>
   <rect class="box" x="40" y="70" width="190" height="80" rx="12"/><text class="name" x="135" y="106">온습도 센서</text><text class="what" x="135" y="131">DHT22</text>
   <rect class="box" x="40" y="208" width="190" height="80" rx="12"/><text class="name" x="135" y="244">ESP32</text><text class="what" x="135" y="269">먼저 저장</text>
-  <rect class="box" x="40" y="350" width="190" height="80" rx="12"/><text class="name" x="135" y="386">에어컨</text><text class="what" x="135" y="411">송풍 켜기·끄기</text>
-  <rect class="box" x="330" y="208" width="180" height="80" rx="12"/><text class="name" x="420" y="244">Mosquitto</text><text class="what" x="420" y="269">메시지 전달</text>
-  <rect class="box" x="530" y="70" width="190" height="80" rx="12"/><text class="name" x="625" y="106">C# Collector</text><text class="what" x="625" y="131">검사 후 저장</text>
-  <rect class="box" x="530" y="208" width="190" height="80" rx="12"/><text class="name" x="625" y="244">PostgreSQL</text><text class="what" x="625" y="269">기록 보관</text>
-  <rect class="box" x="530" y="348" width="190" height="80" rx="12"/><text class="name" x="625" y="384">Spring Boot</text><text class="what" x="625" y="409">조회·제어 API</text>
-  <rect class="box" x="530" y="496" width="190" height="80" rx="12"/><text class="name" x="625" y="532">휴대폰 웹</text><text class="what" x="625" y="557">화면과 버튼</text>
-  <text class="step" x="280" y="222" fill="#2456e6">측정값</text><text class="step" x="280" y="292" fill="#d9541e">명령</text><text class="step" x="174" y="324" fill="#d9541e">적외선</text><text class="step" x="470" y="412" fill="#d9541e">명령</text>
-  <path class="data" d="M40 520H92" marker-end="url(#b)"/><text class="key" x="106" y="526">측정값과 조회</text><path class="order" d="M40 556H92" marker-end="url(#o)"/><text class="key" x="106" y="562">제어 명령</text>
+  <rect class="box" x="40" y="370" width="190" height="80" rx="12"/><text class="name" x="135" y="406">에어컨</text><text class="what" x="135" y="431">리모컨 신호</text>
+  <rect class="box" x="350" y="62" width="168" height="72" rx="12"/><text class="name" x="434" y="94">Healthchecks</text><text class="what" x="434" y="119">신호 지켜보기</text>
+  <rect class="box" x="556" y="62" width="164" height="72" rx="12"/><text class="name" x="638" y="94">디스코드</text><text class="what" x="638" y="119">끊기면 알림</text>
+  <rect class="box" x="350" y="212" width="168" height="80" rx="12"/><text class="name" x="434" y="248">Workers</text><text class="what" x="434" y="273">받기·명령·화면</text>
+  <rect class="box" x="556" y="212" width="164" height="80" rx="12"/><text class="name" x="638" y="248">D1</text><text class="what" x="638" y="273">기록 보관 (SQL)</text>
+  <rect class="box" x="350" y="380" width="168" height="80" rx="12"/><text class="name" x="434" y="416">휴대폰 웹</text><text class="what" x="434" y="441">로그인 후 조회</text>
+  <rect class="box" x="556" y="380" width="164" height="80" rx="12"/><text class="name" x="638" y="416">노트북</text><text class="what" x="638" y="441">기록 사본</text>
+  <text class="step" x="176" y="334" fill="#d9541e">적외선</text>
+  <path class="b" d="M40 508H92" marker-end="url(#b)"/><text class="key" x="106" y="514">측정값과 조회</text>
+  <path class="o" d="M40 544H92" marker-end="url(#o)"/><text class="key" x="106" y="550">제어 명령</text>
+  <path class="g" d="M40 580H92" marker-end="url(#g)"/><text class="key" x="106" y="586">알림과 사본</text>
+  <text class="key" x="330" y="514">ESP32가 5초마다 묻고, 그 답으로</text><text class="key" x="330" y="542">저장 확인과 명령을 함께 받습니다.</text>
 </svg>
