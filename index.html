@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>HomeFlow Gen-2 — Architecture Portal</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --violet: #7c3aed;
+      --violet-soft: #ede9fe;
+      --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 6px 20px rgba(15, 23, 42, .04);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-hover: #1e293b;
+      --border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, .15);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, .15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, .15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, .15);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, .15);
+      --shadow: 0 2px 10px rgba(0, 0, 0, .35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      align-items: center; justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .dot {
+      width: 12px; height: 12px; border-radius: 999px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    h1 { margin: 0; font-size: clamp(1.35rem, 2.5vw, 1.85rem); letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+    .theme-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; font-size: .88rem; font-weight: 600;
+      cursor: pointer; box-shadow: var(--shadow); transition: .15s ease;
+    }
+    .theme-btn:hover { background: var(--surface-hover); }
+
+    .section-title {
+      font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--muted); margin: 28px 0 12px;
+    }
+    .hero {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--surface); border: 1.5px solid var(--accent);
+      border-radius: 18px; padding: 24px 26px; box-shadow: var(--shadow);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .hero:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(2, 132, 199, .14); }
+    .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .hero h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.01em; }
+    .hero p { margin: 8px 0 0; color: var(--muted); font-size: .95rem; }
+
+    .grid {
+      display: grid; gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    }
+    .card {
+      display: flex; flex-direction: column; justify-content: space-between;
+      text-decoration: none; color: inherit;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--surface-hover); }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+      font-size: .74rem; font-weight: 700; letter-spacing: .01em;
+    }
+    .b-cyan { background: var(--accent-soft); color: var(--accent); }
+    .b-rose { background: var(--rose-soft); color: var(--rose); }
+    .b-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-violet { background: var(--violet-soft); color: var(--violet); }
+    .b-type { border: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+
+    .card h3 { margin: 0 0 8px; font-size: 1.06rem; letter-spacing: -0.01em; }
+    .card p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .card-foot {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: .82rem; font-weight: 600; color: var(--accent);
+    }
+    footer {
+      margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: .82rem; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>HomeFlow Gen-2 Architecture Portal</h1>
+        </div>
+        <p class="subtitle">포트폴리오 대표 아키텍처 + 7개 세부 관점(SecOps · Cloud · Dev · EdgeOps · DataOps · SRE · DevOps/FinOps) 인터랙티브 뷰어</p>
+      </div>
+      <button class="theme-btn" id="toggleTheme" type="button">🌙 Dark</button>
+    </header>
+
+    <div class="section-title">Featured · 외부 공개 / 포트폴리오 대표 아키텍처</div>
+    <a class="hero" href="./00-master-architecture.html">
+      <div class="hero-top">
+        <div class="badges" style="margin:0">
+          <span class="badge b-cyan">00 · Master View</span>
+          <span class="badge b-emerald">Portfolio Ready</span>
+          <span class="badge b-type">Architecture</span>
+        </div>
+        <span style="font-size:.86rem;font-weight:700;color:var(--accent)">인터랙티브 열기 →</span>
+      </div>
+      <h2>HomeFlow Gen-2 시스템·보안 아키텍처 (전체 통합도)</h2>
+      <p>ESP32 2보드(거실/방 장애 격리) · Galaxy 무GPS 이벤트 · Cloudflare Serverless(Workers + D1) · Zero-Trust 인증 · 관측성/CI·CD까지 한 장으로 조망합니다. 상단 Guided Views 탭으로 관점별 하이라이트와 PNG/SVG 내보내기를 지원합니다.</p>
+    </a>
+
+    <div class="section-title">Deep Dive · 학습 / 면접 심화용 세부 아키텍처 (7종)</div>
+    <div class="grid">
+      <a class="card" href="./01-secops-threat-model.html">
+        <div>
+          <div class="badges">
+            <span class="badge b-rose">01 · SecOps</span>
+            <span class="badge b-type">Architecture</span>
+          </div>
+          <h3>보안 경계 &amp; 위협 모델</h3>
+          <p>외부/클라우드 2중 신뢰 경계, OAuth+TOTP+원자적 복구코드, 기기별 최소권한 SHA-256 키, 로컬 0600 금고 및 비-TTY 비밀 출력 차단 구조.</p>
+        </div>
+        <div class="card-foot"><span>Trust Boundaries · 5겹 방어</span><span>열기 →</span></div>
+      </a>
+
+      <a class="card" href="./02-cloud-request-sequence.html">
+        <div>
+          <div class="badges">
+            <span class="badge b-cyan">02 · Cloud</span>
+            <span class="badge b-type">Sequence</span>
+          </div>
+          <h3>Cloudflare 서버리스 요청 수명주기</h3>
+          <p>ESP32 배치 동기화(POST /sync → 멱등 적재 → 200 확인 후 플래시 삭제)와 웹 대시보드 조회(세션·Origin 검증·헤더 방어) 호출 시퀀스.</p>
+        </div>
+        <div class="card-foot"><span>Workers · D1 · Async Ping</span><span>열기 →</span></div>
+      </a>
+
+      <a class="card" href="./03-dev-rule-engine.html">
+        <div>
+          <div class="badges">
+            <span class="badge b-emerald">03 · Dev</span>
+            <span class="badge b-type">Workflow</span>
+          </div>
+          <h3>Shadow 규칙 엔진 &amp; 상태 판단</h3>
+          <p>12시간 대칭 역순 중복제거, 야근 22시+/45분 규칙, 운전·습도 연동 동적 건조(dryMinutesFor), 브라우저 지연 응답 경쟁상태(Race) 방어.</p>
+        </div>
+        <div class="card-foot"><span>Shadow Mode · Race Guard</span><span>열기 →</span></div>
+      </a>
+
+      <a class="card" href="./04-edgeops-esp32-lifecycle.html">
+        <div>
+          <div class="badges">
+            <span class="badge b-violet">04 · EdgeOps</span>
+            <span class="badge b-type">Lifecycle</span>
+          </div>
+          <h3>ESP32 V4.0 오프라인·장애 상태 머신</h3>
+          <p>Cold Boot NTP UTC 게이트, 31일 플래시 링버퍼 선저장, CA 체인 유효기간 검증, 백오프 재시도 및 home.py undo 무유실 복구 전이.</p>
+        </div>
+        <div class="card-foot"><span>Store-and-Forward · TLS</span><span>열기 →</span></div>
+      </a>
+
+      <a class="card" href="./05-dataops-pipeline.html">
+        <div>
+          <div class="badges">
+            <span class="badge b-emerald">05 · DataOps</span>
+            <span class="badge b-type">Dataflow</span>
+          </div>
+          <h3>데이터·DB·백업 파이프라인</h3>
+          <p>센서/휴대폰 원천 → 멱등 적재·refused 격리 → D1 → 월간 로컬 Apache Parquet 합계 대조 → 클라이언트 측 age 암호화 아카이브.</p>
+        </div>
+        <div class="card-foot"><span>Hybrid Data Sovereignty</span><span>열기 →</span></div>
+      </a>
+
+      <a class="card" href="./06-sre-observability.html">
+        <div>
+          <div class="badges">
+            <span class="badge b-amber">06 · SRE</span>
+            <span class="badge b-type">Workflow</span>
+          </div>
+          <h3>관측성 · 장애 감지 &amp; 안전한 롤백</h3>
+          <p>Healthchecks.io Dead Man's Switch → Discord 경보 분리, home.py undo(4MB 검증) 및 git detach + update 비밀 보존 롤백 절차.</p>
+        </div>
+        <div class="card-foot"><span>Dead Man's Switch · Rollback</span><span>열기 →</span></div>
+      </a>
+
+      <a class="card" href="./07-devops-finops.html">
+        <div>
+          <div class="badges">
+            <span class="badge b-amber">07 · DevOps &amp; FinOps</span>
+            <span class="badge b-type">Workflow</span>
+          </div>
+          <h3>CI/CD · 다중 교차 감사 · 무료 예산</h3>
+          <p>경로별 스킵 + 7종 매트릭스 + C++ 펌웨어 장애 시뮬레이션, Dependabot·CodeAnt·다중 AI 검증, D1 무료 10만 행/일 예산 자동 검증.</p>
+        </div>
+        <div class="card-foot"><span>0 KRW Cloud · Multi-AI Audit</span><span>열기 →</span></div>
+      </a>
+    </div>
+
+    <footer>
+      <span>HomeFlow Gen-2 · Built with Archify Showcase (9/9 validated · Zero PII)</span>
+      <span>Tip: 각 다이어그램 상단에서 Dark/Light · Present · PNG/SVG Export 가능</span>
+    </footer>
+  </div>
+  <script>
+    const btn = document.getElementById('toggleTheme');
+    const saved = localStorage.getItem('hf-portal-theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const apply = theme => {
+      document.documentElement.dataset.theme = theme;
+      btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+      localStorage.setItem('hf-portal-theme', theme);
+    };
+    apply(saved || (prefersDark ? 'dark' : 'light'));
+    btn.addEventListener('click', () => apply(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+  </script>
+</body>
+</html>
