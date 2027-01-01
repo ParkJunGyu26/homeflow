@@ -5624,22 +5624,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>Edge &amp; Zero-Cold-Start</h3>
+          <h3>Edge &amp; Serverless</h3>
         </div>
         <ul>
-          <li>&bull; Cloudflare Workers(Lambda 대응)가 요청 시에만 0.01초 내 실행</li>
-          <li>&bull; 정적 파일은 _headers로 CSP·HSTS·CORP·Permissions-Policy 자동 부여</li>
+          <li>&bull; Workers(Lambda 대응)가 요청 시 0.01초 실행</li>
+          <li>&bull; _headers로 CSP·HSTS·CORP·Permissions 자동 적용</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>At-Least-Once → Exactly-Once</h3>
+          <h3>At-Least-Once → 멱등</h3>
         </div>
         <ul>
-          <li>&bull; ESP32는 HTTP 200 confirmed 응답을 받은 회차(seq)만 플래시에서 삭제</li>
-          <li>&bull; D1은 (boot_id, seq) 유니크 키로 중복 재전송을 안전하게 무시</li>
+          <li>&bull; ESP32는 200 confirmed 받은 seq만 플래시 삭제</li>
+          <li>&bull; D1 (boot_id, seq) 유니크 키로 중복 안전 무시</li>
         </ul>
       </div>
 
@@ -5649,8 +5649,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>비동기 관측성 분리</h3>
         </div>
         <ul>
-          <li>&bull; Healthchecks.io 핑은 응답 지연을 막기 위해 비동기 경로로 분리</li>
-          <li>&bull; 모든 사용자 조회 API는 Cache-Control: no-store 및 세션 재검증 적용</li>
+          <li>&bull; Healthchecks 핑은 응답 지연 방지를 위해 분리</li>
+          <li>&bull; 조회 API는 no-store 및 세션 재검증 적용</li>
         </ul>
       </div>
     </div>
