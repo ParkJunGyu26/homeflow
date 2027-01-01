@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>08. Engineering Playbook — HomeFlow Gen-2</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --border: #e2e8f0;
+      --text: #0f172a; --muted: #475569;
+      --accent: #0284c7; --accent-soft: #e0f2fe;
+      --rose: #e11d48; --rose-soft: #ffe4e6;
+      --emerald: #059669; --emerald-soft: #d1fae5;
+      --amber: #d97706; --amber-soft: #fef3c7;
+      --violet: #7c3aed; --violet-soft: #ede9fe;
+      --shadow: 0 1px 3px rgba(15,23,42,.06), 0 6px 20px rgba(15,23,42,.04);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120; --surface: #111827; --surface-2: #1e293b; --border: #1f2937;
+      --text: #f8fafc; --muted: #94a3b8;
+      --accent: #38bdf8; --accent-soft: rgba(56,189,248,.15);
+      --rose: #fb7185; --rose-soft: rgba(251,113,133,.15);
+      --emerald: #34d399; --emerald-soft: rgba(52,211,153,.15);
+      --amber: #fbbf24; --amber-soft: rgba(251,191,36,.15);
+      --violet: #a78bfa; --violet-soft: rgba(167,139,250,.15);
+      --shadow: 0 2px 10px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text); line-height: 1.6;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 13px; border-radius: 10px; font-size: .86rem; font-weight: 600;
+      cursor: pointer; box-shadow: var(--shadow); transition: .15s ease;
+    }
+    .btn:hover { background: var(--surface-2); }
+    h1 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.75rem); letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: .92rem; }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 22px;
+      padding: 6px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: var(--shadow);
+    }
+    .tab {
+      flex: 1 1 180px; border: 0; background: transparent; color: var(--muted);
+      padding: 10px 14px; border-radius: 10px; font-size: .88rem; font-weight: 700;
+      cursor: pointer; transition: .15s ease; text-align: center;
+    }
+    .tab:hover { color: var(--text); background: var(--surface-2); }
+    .tab.active { background: var(--accent-soft); color: var(--accent); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .lead {
+      background: var(--surface); border-left: 4px solid var(--accent);
+      border-radius: 12px; padding: 16px 18px; margin-bottom: 18px;
+      box-shadow: var(--shadow); font-size: .93rem;
+    }
+    .lead strong { color: var(--accent); }
+
+    .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
+    }
+    .card.full { grid-column: 1 / -1; }
+    .badge {
+      display: inline-flex; padding: 3px 9px; border-radius: 999px;
+      font-size: .74rem; font-weight: 700; margin-bottom: 10px; margin-right: 6px;
+    }
+    .b-cyan { background: var(--accent-soft); color: var(--accent); }
+    .b-rose { background: var(--rose-soft); color: var(--rose); }
+    .b-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-violet { background: var(--violet-soft); color: var(--violet); }
+
+    .card h3 { margin: 0 0 8px; font-size: 1.04rem; letter-spacing: -0.01em; }
+    .card p { margin: 0 0 10px; color: var(--muted); font-size: .89rem; }
+    .card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: .88rem; }
+    .card li { margin-bottom: 6px; }
+    .card li strong { color: var(--text); }
+
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: .87rem; min-width: 680px; }
+    th, td { padding: 13px 15px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+
+    .star-box {
+      background: var(--surface-2); border-radius: 12px; padding: 14px 16px;
+      margin-top: 10px; font-size: .87rem; color: var(--text);
+    }
+    .code-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82em;
+      background: var(--surface-2); padding: 2px 6px; border-radius: 6px;
+    }
+    footer {
+      margin-top: 38px; padding-top: 16px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: .82rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>08. Engineering Playbook — 의사결정 · 장애 해결 · AgentOps</h1>
+        <p class="sub">아키텍처 그림 너머의 "왜 이렇게 선택했는가 · 어떤 장애를 고쳤는가 · AI를 어떻게 통제·협업했는가"</p>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="./index.html">← 포털 허브</a>
+        <button class="btn" id="toggleTheme" type="button">🌙 Dark</button>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="adr" type="button">⚖️ 1. ADR &amp; Trade-offs</button>
+      <button class="tab" data-tab="failures" type="button">🔥 2. Failure Stories</button>
+      <button class="tab" data-tab="agentops" type="button">🤖 3. AI &amp; AgentOps</button>
+      <button class="tab" data-tab="evolution" type="button">🧭 4. Why &amp; Evolution</button>
+      <button class="tab" data-tab="testing" type="button">🧪 5. Testing &amp; QA</button>
+    </div>
+
+    <!-- TAB 1: ADR & TRADE-OFFS -->
+    <section class="panel active" id="panel-adr">
+      <div class="lead">
+        <strong>면접 핵심 질문:</strong> "왜 이 구조를 골랐고, 무엇을 포기했나요?" — 정답이 하나가 아닌 공학적 제약(비용 0원 · 24시간 가용성 · 데이터 주권 · 물리 기기 안전) 속에서 근거를 가지고 내린 5가지 핵심 결정입니다.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%">의사결정 (ADR)</th>
+              <th style="width:24%">선택한 구조</th>
+              <th style="width:22%">기각한 대안</th>
+              <th style="width:34%">트레이드오프 및 보완책</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 클라우드 전환 &amp; 데이터 주권</strong></td>
+              <td>Cloudflare Workers + D1(무료) + 월간 로컬 Parquet 복제 + <span class="code-inline">age</span> 암호화</td>
+              <td>집 PC(이온2) 24시간 상시 가동 / AWS RDS(월 2만 원+)</td>
+              <td>집 PC 발열·정전 한계를 해결하되 벤더 종속 리스크를 <span class="code-inline">npm run copy</span> 오픈 포맷 로컬 원본 대조와 클라이언트 암호화로 상쇄</td>
+            </tr>
+            <tr>
+              <td><strong>2. ESP32 2보드 물리 격리</strong></td>
+              <td>거실 보드(온습도·AC IR) + 방 보드(레이더·창문·조도) 분리</td>
+              <td>기존 ESP32 1대에 모든 센서 통합</td>
+              <td>부품비 ~1만 원을 더 쓰는 대신, 신규 센서 배선·펌웨어 작업이 온습도 수집과 에어컨 제어를 망가뜨리지 않도록 장애 격리</td>
+            </tr>
+            <tr>
+              <td><strong>3. Shadow Mode 선행 검증</strong></td>
+              <td>실제 제어 OFF, 판단 시각(<span class="code-inline">expected_at</span>)만 14일 누적 기록</td>
+              <td>규칙 작성 즉시 실제 에어컨 자동 ON/OFF</td>
+              <td>즉시 편의를 늦추는 대신 오동작(빈집 냉방 폭주·전기요금)을 원천 차단하고, 주 1회 이하 오판 검증 후 제어 개방</td>
+            </tr>
+            <tr>
+              <td><strong>4. 프라이버시 우선 휴대폰 자동화</strong></td>
+              <td>삼성 모드 및 루틴 + 무료 오픈소스 HTTP Shortcuts(이벤트명만 전송)</td>
+              <td>유료 자동화 앱 / GPS 위경도 서버 저장</td>
+              <td>위치 좌표는 휴대폰 밖으로 절대 나가지 않으며(<span class="code-inline">LEFT_WORK</span> 등 이름만 푸시), 고정비 0원으로 유지</td>
+            </tr>
+            <tr>
+              <td><strong>5. 수동 단기 OAuth 배포</strong></td>
+              <td>로컬 터미널 <span class="code-inline">npm run update</span> + 종료 시 자동 <span class="code-inline">wrangler logout</span></td>
+              <td>GitHub Actions에 영구 Cloudflare API 토큰 상주</td>
+              <td>자동 배포 편의 일부를 포기하는 대신, 악성 npm 패키지나 CI 토큰 탈취로 운영 서버·비밀이 변조되는 공급망 위험 제거</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: FAILURE STORIES -->
+    <section class="panel" id="panel-failures">
+      <div class="lead">
+        <strong>면접 최다 빈출:</strong> "실제로 어떤 장애·버그를 겪었고, 어떻게 원인을 좁히고 재발을 막았나요?" — 추측이 아니라 재현·격리·회귀 테스트까지 닫은 5가지 실제 사례입니다.
+      </div>
+      <div class="cards">
+        <div class="card">
+          <span class="badge b-rose">PR #105 · #112</span><span class="badge b-cyan">Race Condition</span>
+          <h3>느린 첫 응답이 최신 UI를 덮어쓴 경쟁 상태</h3>
+          <ul>
+            <li><strong>증상:</strong> 로컬 맥북에선 통과하던 화면 테스트가 느린 GitHub CI에서만 간헐 실패</li>
+            <li><strong>원인:</strong> 먼저 보낸 fetch 응답이 늦게 도착해 나중 요청의 최신 상태를 덮어씀</li>
+            <li><strong>해결:</strong> 요청마다 단조 증가 번호를 부여해 마지막 번호의 응답만 DOM에 반영</li>
+            <li><strong>검증:</strong> 고친 두 줄을 하나씩 빼면 새 회귀 테스트가 즉시 실패하는지 역검증 완료</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge b-rose">PR #114</span><span class="badge b-amber">E2E False Pass</span>
+          <h3>장애 시험에서 HTTP 530 실패가 침묵을 가린 버그</h3>
+          <ul>
+            <li><strong>증상:</strong> 펌웨어+서버 장애 시뮬레이션(<span class="code-inline">cloud_room.py</span>)에서 시드별 간헐 실패</li>
+            <li><strong>원인:</strong> <span class="code-inline">Edge.gaps()</span>가 HTTP 200 성공뿐 아니라 서버 다운 중 실패한 HTTP 530 재시도까지 간격으로 계산</li>
+            <li><strong>해결:</strong> <span class="code-inline">Edge.delivered</span> / <span class="code-inline">delivered_gaps()</span>로 실제 전달 성공(200) 기준만 분리 측정</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge b-rose">PR #111 · #114</span><span class="badge b-violet">Embedded TLS</span>
+          <h3>ESP32 Cold-Boot 시각 미확보 &amp; 중간 CA 미검증</h3>
+          <ul>
+            <li><strong>원인:</strong> 재부팅 직후 NTP 동기화 전 연결 시도 가능성 + 리프 인증서만 보고 중간 CA 체인(<span class="code-inline">c-&gt;next</span>) 유효기간 미검사</li>
+            <li><strong>해결:</strong> <span class="code-inline">MIN_SYNCED_UTC</span> 게이트로 Fail-Closed 적용, RFC 5280 기준 전체 체인 유효기간 검증 및 부분 TLS 쓰기 타임아웃 가드 추가</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge b-rose">PR #115</span><span class="badge b-emerald">SecOps CLI</span>
+          <h3>Wrangler 로그아웃 무음 실패 &amp; 비-TTY 비밀 노출</h3>
+          <ul>
+            <li><strong>원인:</strong> <span class="code-inline">CLOUDFLARE_API_TOKEN</span>이 있으면 <span class="code-inline">wrangler logout</span>이 OAuth 토큰을 안 지우고 종료코드 0 반환; 비-TTY 셸에선 비밀 화면 차단 우회</li>
+            <li><strong>해결:</strong> 로그아웃 시 토큰 환경변수 제거 + 경고문 검사, <span class="code-inline">new URL()</span> 엄격 로컬 호스트 외 비-TTY 원천 차단, 0600 배타 임시파일 적용</li>
+          </ul>
+        </div>
+
+        <div class="card full">
+          <span class="badge b-amber">PR #99 · #105 · #117</span><span class="badge b-emerald">FinOps · DevOps</span>
+          <h3>CI 무료 시간 폭주(2,900/3,000분) &amp; 15분 타임아웃 해결</h3>
+          <ul>
+            <li><strong>문제:</strong> 비공개 저장소 월 무료 3,000분 중 5일 만에 2,900분 소진 + 단일 스레드 테스트 12분 지연으로 15분 제한 초과</li>
+            <li><strong>해결:</strong> ① 콘텐츠 해시 기반 경로별 스마트 스킵(<span class="code-inline">look</span> 잡)으로 미변경 영역 자동 생략(문서/설정 PR은 8~9초 컷) ② 테스트 파일 병렬화로 서버 시험 12분 → 6분 30초 단축 ③ Dependabot을 월간 그룹(동시 PR 1개)으로 제한하되 보안 자동 패치(<span class="code-inline">automated-security-fixes</span>)는 즉시 활성화</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI & AGENTOPS -->
+    <section class="panel" id="panel-agentops">
+      <div class="lead">
+        <strong>"바이브코딩"이 아닌 "엔지니어링 기반 AI 협업(AgentOps)":</strong> AI에게 코드를 통째로 맡기고 맹신하는 것이 아니라, <strong>역할 분리 · 다중 모델 교차 감사 · 코드 레벨 가드레일 · 로컬 사실 검증</strong>으로 품질과 보안을 끌어올린 실전 워크플로우입니다.
+      </div>
+
+      <div class="cards">
+        <div class="card full">
+          <span class="badge b-violet">Multi-Model Cross-Verification</span><span class="badge b-rose">실제 사각지대 포착 사례</span>
+          <h3>단일 AI를 맹신하지 않는 4중 교차 검증 파이프라인</h3>
+          <p>같은 모델이 코드를 짜고 스스로 리뷰하면 같은 맹점을 놓칩니다. HomeFlow는 <strong>구현 에이전트</strong>와 <strong>읽기 전용 독립 감사 모델</strong>을 계열별로 분리해 교차 검증했습니다.</p>
+          <div class="table-wrap" style="margin:12px 0 0">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:22%">에이전트 / 도구</th>
+                  <th style="width:22%">부여한 역할 (페르소나)</th>
+                  <th style="width:56%">실제로 단독 포착해 낸 결함 (다른 모델이 놓친 항목)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Antigravity (Gemini)</strong><br>보안 서브에이전트</td>
+                  <td>주 구현 · 보안 감사 · 아키텍처 시각화</td>
+                  <td><span class="code-inline">wrangler logout</span>이 API 토큰 환경변수 존재 시 OAuth 토큰을 안 지우고 0 반환하는 무음 실패, <span class="code-inline">deploy/secrets</span> <span class="code-inline">0o700</span> 선잠금 순서, <span class="code-inline">home.py undo</span> 4MB 크기 미검증(PR #115)</td>
+                </tr>
+                <tr>
+                  <td><strong>OpenAI Codex</strong><br>(<span class="code-inline">gpt-6.3-astra</span>, 읽기 전용)</td>
+                  <td>1-shot 독립 코드 리뷰 (<span class="code-inline">xreview</span>)</td>
+                  <td>비-TTY 파이프/AI 셸의 비밀 출력 우회, 임시파일명 변경에 따른 <span class="code-inline">.gitignore</span> 패턴 누락, PlatformIO 설치 중 <span class="code-inline">SIGTERM</span> 복구 불가(PR #115)</td>
+                </tr>
+                <tr>
+                  <td><strong>CodeAnt AI</strong><br>(13개 커스텀 불변식)</td>
+                  <td>PR 자동 정적·정책 게이트</td>
+                  <td><span class="code-inline">CLOUDFLARE_API_BASE_URL</span> 정규식의 userinfo 스푸핑(<span class="code-inline">http://127.0.0.1:9@evil.example</span>) 우회(PR #115), <span class="code-inline">AGENTS.md</span> 클라우드 범위 불일치(PR #117)</td>
+                </tr>
+                <tr>
+                  <td><strong>Anthropic Claude Code</strong></td>
+                  <td>설계 불변식·운영 런북 독립 대조</td>
+                  <td>신규 맥북에서 <span class="code-inline">prepare</span> 누락 시 <span class="code-inline">upload</span> 중단, <span class="code-inline">dryMinutesFor()</span> 30분 고정 현황, USB-C 케이블·이온2 SQL 이관 빈틈(PR #116)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="badge b-cyan">Human-in-the-Loop</span><span class="badge b-emerald">채택 vs 기각</span>
+          <h3>AI 지적을 맹신하지 않는 사실 검증 원칙</h3>
+          <ul>
+            <li><strong>무조건 로컬 코드·테스트 대조:</strong> AI가 리포트한 결함은 반드시 실제 라인과 테스트로 재현·검증한 뒤 반영</li>
+            <li><strong>실제 기각 사례:</strong> Codex가 지적한 <span class="code-inline">records.ts</span> CLI 인자 SQL 노출은 비밀키가 아닌 온습도 숫자이며 단일 사용자 로컬 이관 도구라는 점, 테스트 목업 변경 리스크를 비교해 <strong>근거를 남기고 기각</strong></li>
+            <li><strong>무한 핑퐁 금지:</strong> 읽기 전용 1회 호출 가드레일(<span class="code-inline">second-opinion</span> 스킬)로 토큰 낭비와 과잉 설계 방지</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge b-rose">AI Security Guardrails</span><span class="badge b-amber">Context Continuity</span>
+          <h3>AI 도구 자체로 인한 보안·문맥 리스크 통제</h3>
+          <ul>
+            <li><strong>AI 채팅창 비밀 유출 차단:</strong> AI 내부 비-TTY 셸에서 <span class="code-inline">npm run setup/phone/codes</span>를 실행하면 코드가 즉시 거부(PR #115)</li>
+            <li><strong>정책 코드화:</strong> <span class="code-inline">AGENTS.md</span> + <span class="code-inline">.codeant/review.json</span>(13개 도메인 불변식)으로 모든 AI가 동일한 보안·무료한도·개인정보 규칙을 준수</li>
+            <li><strong>핸드오프 표준화:</strong> <span class="code-inline">HANDOFF.md</span>(<span class="code-inline">.git/info/exclude</span> 격리)로 에이전트/GUI 전환 시 재분석 비용 최소화</li>
+          </ul>
+        </div>
+
+        <div class="card full">
+          <span class="badge b-emerald">자소서 · 면접 바로 쓰기 (STAR 프레임)</span>
+          <h3>"AI를 어떻게 개발에 활용하시나요?" — 모범 답변 요약</h3>
+          <div class="star-box">
+            <strong>S/T:</strong> 1인 IoT·클라우드 프로젝트에서 임베디드(C++)·서버리스(TS)·배포(Python)·보안까지 넓은 영역을 혼자 책임지며, 단일 AI로 빠르게 짜는 '바이브코딩'의 함정(숨은 보안 허점·회귀 버그)을 막아야 했습니다.<br>
+            <strong>A:</strong> 도메인 불변식 13개를 정책 파일(<span class="code-inline">.codeant/review.json</span>)로 코드화하고, 구현 모델(Gemini)과 독립 리뷰 모델(Codex·Claude·CodeAnt)을 분리한 읽기 전용 교차 검증 파이프라인을 운영했습니다. 모든 지적은 로컬 테스트로 사실 검증 후 채택/기각했고, AI 셸의 비밀 유출 자체를 코드(비-TTY 차단)로 막았습니다.<br>
+            <strong>R:</strong> 실제 운영 전환 전 13개 PR에서 TLS 체인 검증 누락, OAuth 로그아웃 무음 실패, URL userinfo 스푸핑 등 실전 취약점을 사전 차단하고 Dependabot CVE 0건과 월 0원 운영 구조를 달성했습니다.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WHY & EVOLUTION -->
+    <section class="panel" id="panel-evolution">
+      <div class="lead">
+        <strong>면접 핵심 질문:</strong> "에어컨·공기청정기 전용 앱과 저렴한 스마트 플러그도 있는데 왜 직접 만들었나요?" — 단순 학습이 아니라 <strong>제조사 사일로(Silo)를 깨고 신뢰성 있는 하나의 데이터·제어 파이프라인으로 통합</strong>하기 위한 프로젝트입니다.
+      </div>
+      <div class="cards">
+        <div class="card">
+          <span class="badge b-cyan">Problem Definition</span>
+          <h3>왜 직접 만들었는가? (사일로 통합)</h3>
+          <ul>
+            <li><strong>파편화된 기기:</strong> 캐리어 에어컨(IR 전용·앱 없음), 삼성 공기청정기(SmartThings), 갤럭시 위치(모드 및 루틴), 창문·재실 센서가 서로 대화하지 못함</li>
+            <li><strong>상태 불확실성 해결:</strong> "IR 신호를 보냈다 ≠ 에어컨이 진짜 켜졌다" 문제를 센서 데이터·규칙·Shadow 검증으로 해결</li>
+            <li><strong>데이터 주권 확보:</strong> 제조사 앱은 원본 시계열 데이터를 못 꺼내지만, HomeFlow는 오픈 포맷(Parquet)으로 내 데이터를 직접 소유·분석</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge b-emerald">Gen-1 → Gen-2</span>
+          <h3>1세대 → 2세대 아키텍처 진화</h3>
+          <ul>
+            <li><strong>1세대 (홈랩):</strong> 구형 노트북(이온2) + Docker + Mosquitto MQTT + C# Collector + PostgreSQL + Spring Boot</li>
+            <li><strong>한계 직면:</strong> 1인 자취방에서 노트북 24시간 상시 가동의 발열·소음·외부 접속 보안 관리 부담</li>
+            <li><strong>2세대 (현재):</strong> ESP32 V4.0 직접 HTTPS + Cloudflare Workers/D1(월 0원) + 로컬 Parquet 복제로 <strong>가용성·비용·주권</strong>을 동시에 해결</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge b-violet">Gen-3 Roadmap</span>
+          <h3>다음 단계 (실기기 전환 이후)</h3>
+          <ul>
+            <li><strong>1단계 (1/2 전환):</strong> 거실 ESP32 V4.0 실기기 업로드, 이온2 과거 기록 이관, 7일 연속 무유실 검증</li>
+            <li><strong>2단계 (방 보드 확장):</strong> 두 번째 ESP32 + <span class="code-inline">LD2410C-P</span> 레이더 + <span class="code-inline">5C-39</span> 창문 + <span class="code-inline">GL5528</span> 조도 설치</li>
+            <li><strong>3단계 (신뢰 기반 자동 제어):</strong> 에어컨 전원 감지(<span class="code-inline">#10</span>) + 14일 Shadow 검증 통과 후 야근 예냉·외출 가변 건조·공기청정기 연동 개방</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: TESTING & QA -->
+    <section class="panel" id="panel-testing">
+      <div class="lead">
+        <strong>면접 핵심 질문:</strong> "테스트는 어떻게 짜고 계신가요? 단위 테스트와 통합 테스트를 왜 나누나요?" — HomeFlow는 <strong>단위(ms) → 통합(Miniflare/D1) → 브라우저 E2E → C++ 장애 시뮬레이션</strong> 4단계 피라미드로 속도와 신뢰성을 동시에 확보했습니다.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%">테스트 계층</th>
+              <th style="width:24%">HomeFlow 실제 파일</th>
+              <th style="width:32%">무엇을 검증하는가</th>
+              <th style="width:26%">왜 이 계층에 두었는가</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 단위 테스트</strong><br>(Unit)</td>
+              <td><span class="code-inline">rule.test.ts</span>, <span class="code-inline">reading.test.ts</span>, <span class="code-inline">deploy/test_home.py</span> (29건)</td>
+              <td>야근 22시 경계, 건조시간 계산, 12h 역순 중복, <span class="code-inline">undo()</span> 4MB 크기·유니코드 입력 차단</td>
+              <td>외부 네트워크 없이 ms~수초 내 실행 → 로직·경계값 버그를 가장 싸고 빠르게 차단</td>
+            </tr>
+            <tr>
+              <td><strong>2. 통합 테스트</strong><br>(Integration)</td>
+              <td><span class="code-inline">login.test.ts</span>, <span class="code-inline">sync.test.ts</span>, <span class="code-inline">manage.test.ts</span>, <span class="code-inline">records.test.ts</span></td>
+              <td>실제 Miniflare Worker+D1 SQLite에서 OAuth·TOTP·원자적 복구코드·일일 무료 한도·비-TTY 차단·Wrangler 로그아웃 검증</td>
+              <td>단위 테스트로 못 잡는 SQL 제약·트랜잭션 원자성·HTTP 쿠키/헤더·CLI 프로세스 상호작용 검증</td>
+            </tr>
+            <tr>
+              <td><strong>3. 화면 E2E</strong><br>(Browser)</td>
+              <td><span class="code-inline">screen.test.ts</span> (Headless Chrome)</td>
+              <td>로그인 리디렉트, 24h 그래프·이동 기록, 느린 네트워크 응답 Race Condition 방어</td>
+              <td>실제 브라우저 DOM·쿠키·<span class="code-inline">BroadcastChannel</span>·<span class="code-inline">bfcache</span> 동작은 Node만으로 재현 불가</td>
+            </tr>
+            <tr>
+              <td><strong>4. 장애 시뮬</strong><br>(Chaos)</td>
+              <td><span class="code-inline">tests/e2e/cloud_room.py</span> + <span class="code-inline">firmware_sim.h</span></td>
+              <td>실제 C++ 펌웨어 + OpenSSL + 가상 서버에서 강제 종료(HTTP 530)·단절·인증서 체인·UTC 미동기화 테스트</td>
+              <td>하드웨어 배포 전 "서버가 꺼져도 31일 버퍼가 유실 0건인가"를 매 PR마다 자동 증명</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <span class="badge b-rose">실패 우선 원칙</span>
+          <h3>정상 경로보다 실패 경로를 테스트한다</h3>
+          <ul>
+            <li><span class="code-inline">.codeant/review.json</span>의 <span class="code-inline">failure-has-a-test</span> 룰로 저장·전송·명령·백업 변경 시 실패 케이스 테스트를 강제</li>
+            <li>실제 사례: DB 에러 주입(<span class="code-inline">on purpose</span>) 시 복구코드가 소모되지 않는지, 스푸핑 URL(<span class="code-inline">127.0.0.1:9@evil.example</span>)이 거부되는지 검증</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="badge b-emerald">역검증 &amp; FinOps</span>
+          <h3>거짓 통과(False Pass) 방지 + 빠른 피드백</h3>
+          <ul>
+            <li><strong>역검증(Mutation Check):</strong> PR #105 Race Condition 수정 시 고친 두 줄을 하나씩 빼고 새 테스트가 정말 실패하는지 직접 확인</li>
+            <li><strong>테스트 속도·비용 최적화:</strong> 무거운 E2E·장애 시뮬은 CI 경로 필터(<span class="code-inline">look</span> 잡)로 관련 코드가 바뀔 때만 실행하고 병렬화로 12분 → 6분 30초 단축</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>HomeFlow Gen-2 · Engineering Playbook (Zero PII · Synced with main f020e22)</span>
+      <a href="./index.html" style="color:var(--accent);text-decoration:none;font-weight:600">← Architecture Portal로 돌아가기</a>
+    </footer>
+  </div>
+
+  <script>
+    const btn = document.getElementById('toggleTheme');
+    const saved = localStorage.getItem('hf-portal-theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const apply = theme => {
+      document.documentElement.dataset.theme = theme;
+      btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+      localStorage.setItem('hf-portal-theme', theme);
+    };
+    apply(saved || (prefersDark ? 'dark' : 'light'));
+    btn.addEventListener('click', () => apply(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.panel');
+    const openTab = id => {
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+      panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+      history.replaceState(null, '', '#' + id);
+    };
+    tabs.forEach(t => t.addEventListener('click', () => openTab(t.dataset.tab)));
+    const hash = location.hash.replace('#', '');
+    if (['adr', 'failures', 'agentops', 'evolution', 'testing'].includes(hash)) openTab(hash);
+  </script>
+</body>
+</html>
