@@ -5531,11 +5531,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>Store-and-Forward 무유실</h3>
+          <h3>Store-and-Forward &amp; 장애 격리</h3>
         </div>
         <ul>
-          <li>&bull; 측정값은 전송 전 반드시 ESP32 플래시 링버퍼(31일치)에 먼저 기록</li>
-          <li>&bull; 서버가 HTTP 200 confirmed 목록을 돌려준 회차(seq)만 플래시에서 해제</li>
+          <li>&bull; 전송 전 31일 플래시 링버퍼 선저장 · HTTP 200 confirmed seq만 해제</li>
+          <li>&bull; 거실(온습도·IR)과 방 보드(재실·창문) 분리 · home.py undo 4MB 검증 복구</li>
         </ul>
       </div>
 
@@ -5545,19 +5545,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>임베디드 TLS Fail-Closed</h3>
         </div>
         <ul>
-          <li>&bull; Cold Boot 직후 NTP UTC 확보 전에는 연결하지 않아 인증서 날짜 우회 차단</li>
-          <li>&bull; 리프·중간 CA 체인 유효기간 검증 및 부분 쓰기 데드라인(PR #111·#114)</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot amber"></div>
-          <h3>장애 격리 &amp; 안전 복구</h3>
-        </div>
-        <ul>
-          <li>&bull; 거실 보드(온습도·IR)와 방 보드(재실·창문·조도)를 물리적으로 분리</li>
-          <li>&bull; home.py undo가 백업 크기(4MB) 검증 후 플래시 저장영역을 건드리지 않고 복구</li>
+          <li>&bull; Cold Boot 직후 NTP UTC 확보 전 연결 원천 차단(인증서 날짜 우회 방지)</li>
+          <li>&bull; 리프·중간 CA 체인 유효기간 검증 및 부분 쓰기 데드라인 가드(PR #111·#114)</li>
         </ul>
       </div>
     </div>
